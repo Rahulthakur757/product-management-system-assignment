@@ -9,7 +9,7 @@ function App() {
     <BrowserRouter>
     <Routes>
       <Route path="/" element={<AddProduct></AddProduct>}></Route>
-      <Route path="/produts" element={<ProductList></ProductList>}></Route>
+      <Route path="/products" element={<ProductList></ProductList>}></Route>
       <Route path="/edit/:id" element={<EditProduct></EditProduct>}></Route>
     </Routes>
     </BrowserRouter>

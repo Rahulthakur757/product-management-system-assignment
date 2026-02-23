@@ -19,7 +19,7 @@ function EditProduct() {
         }).then((result) => {
             if (result.data.success) {
                 alert("Product is Update successfully")
-                navigate('/produts')
+                navigate('/products')
             }
         }).catch((Error) => {
             console.log(Error)

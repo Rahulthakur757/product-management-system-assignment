@@ -5,7 +5,7 @@ import axios from 'axios'
 import { useNavigate } from 'react-router-dom'
 const apiUrl = import.meta.env.VITE_API_URL
 
-
+console.log("apiurl", apiUrl)
 function AddProduct() {
 
     const [name, setName] = useState('');
@@ -36,7 +36,7 @@ function AddProduct() {
                 setName('');
                 setPrice('');
                 setCategory('');
-                navigate('/produts')
+                navigate('/products')
             }
 
         }).catch((Error) => {
