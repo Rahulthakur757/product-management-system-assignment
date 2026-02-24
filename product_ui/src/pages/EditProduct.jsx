@@ -1,39 +1,52 @@
 
 import { useEffect, useState } from "react";
-import { Container, Row, Col, Form, Button } from "react-bootstrap"
+import { Container, Row, Col, Form, Button, Spinner, Modal, InputGroup } from "react-bootstrap"
 import { useNavigate, useParams } from "react-router-dom";
 import axios from 'axios'
 const apiUrl = import.meta.env.VITE_API_URL
 
 function EditProduct() {
-    const [product, setProduct] = useState({})
+    const [product, setProduct] = useState({name:'', price:'',category:''})
+    let [showSpinner, setShowSpinner] = useState(false);
+    const [show, setShow] = useState(false);
     const navigate = useNavigate();
     const params = useParams();
 
+    const handleClose = () => {
+        setShow(false)
+        navigate('/products')
+    }
+
     function doEditProduct(e) {
+        setShowSpinner(true);
         e.preventDefault();
         axios({
-            url: apiUrl+'/api/products/' + params.id,
+            url: apiUrl + '/api/products/' + params.id,
             method: 'put',
             data: product
         }).then((result) => {
             if (result.data.success) {
-                alert("Product is Update successfully")
-                navigate('/products')
+                setShowSpinner(false);
+                setShow(true);
+
             }
         }).catch((Error) => {
             console.log(Error)
+            setShowSpinner(false);
         })
     }
 
     useEffect(() => {
+        setShowSpinner(true);
         axios({
-            url: apiUrl+'/api/products/' + params.id,
+            url: apiUrl + '/api/products/' + params.id,
             method: 'get'
         }).then((result) => {
             setProduct(result.data.data)
+            setShowSpinner(false);
         }).catch((err) => {
             console.log(err)
+            setShowSpinner(false);
         })
     }, [params.id])
 
@@ -48,6 +61,7 @@ function EditProduct() {
     }
     return (
         <Container fluid>
+            <h2 className="my-3 text-center">Edit Product</h2>
             <Form onSubmit={doEditProduct}>
                 <Row className="mb-3">
                     <Form.Group as={Col} >
@@ -57,7 +71,10 @@ function EditProduct() {
 
                     <Form.Group as={Col} >
                         <Form.Label>Price</Form.Label>
+                        <InputGroup>
+                        <InputGroup.Text>&#8377;</InputGroup.Text>
                         <Form.Control type="Number" name="price" value={product.price} placeholder="Enter Products Price" onChange={handlChange} />
+                        </InputGroup>
                     </Form.Group>
                 </Row>
                 <Row className="mb-3">
@@ -70,6 +87,22 @@ function EditProduct() {
                 <Button type="submit" className="ms-3" variant="success">Submit</Button>
 
             </Form>
+            <Modal show={show} onHide={handleClose}>
+                <Modal.Header closeButton>
+                    <Modal.Title>Success</Modal.Title>
+                </Modal.Header>
+                <Modal.Body>product has been updated successfully...</Modal.Body>
+                <Modal.Footer>
+                    <Button variant="secondary" onClick={handleClose}>
+                        Close
+                    </Button>
+                </Modal.Footer>
+            </Modal>
+            {showSpinner && (
+                <div className="position-fixed top-50 start-50 translate-middle ">
+                    <Spinner animation="border" />
+                </div>
+            )}
         </Container>
     );
 }

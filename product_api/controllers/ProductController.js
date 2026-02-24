@@ -14,8 +14,18 @@ async function createProduct(req, res) {
 
 async function getAllProducts(req, res) {
     try {
-        const product = await Product.find({});
-        res.status(200).json({ success: true, data: product })
+        // let pageNo = Number(req.query.pageNo) || 1;
+        // let limit = Number(req.query.limit) || 5;
+        // let skip = (pageNo - 1) * limit;
+        // const product = await Product.find({}).skip(skip).limit(limit);
+        // let totalProducts = await Product.countDocuments({}); 
+        const totalCount = await Product.countDocuments();
+console.log("TOTAL PRODUCTS:", totalCount);
+                let skip = (req.query.pageNo - 1) * req.query.limit;
+                let limit = req.query.limit;
+                let products = await Product.find({}).skip(skip).limit(limit);
+                let totalProducts = await Product.countDocuments({});
+        res.status(200).json({ success: true, data: products , totalCount: totalProducts })
 
     } catch (error) {
         console.log(error);

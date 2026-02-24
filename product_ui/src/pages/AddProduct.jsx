@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import { Container, Row, Col, Form, Button } from "react-bootstrap"
+import { Container, Row, Col, Form, Button, Spinner, Modal, InputGroup } from "react-bootstrap"
 import axios from 'axios'
 import { useNavigate } from 'react-router-dom'
 const apiUrl = import.meta.env.VITE_API_URL
@@ -11,12 +11,27 @@ function AddProduct() {
     const [name, setName] = useState('');
     const [price, setPrice] = useState('')
     const [category, setCategory] = useState('')
+    let [showSpinner, setShowSpinner] = useState(false);
+    const [show, setShow] = useState(false);
+    const [modalTitle, setModalTitle] = useState('')
+    const [modalMessage, setModalMessage] = useState('')
     const navigate = useNavigate();
+    const handleClose = () => {
+        setShow(false)
+        if (modalTitle === "Success") {
+            navigate('/products');
+        }
+
+    }
 
     function doAddProduct(e) {
+        setShowSpinner(true);
         e.preventDefault();
         if (!name || !price || !category) {
-            alert("All field are required to fill")
+            setModalTitle("Error");
+            setModalMessage("All fields are required to fill.");
+            setShow(true);
+            setShowSpinner(false);
             return
         }
 
@@ -27,24 +42,29 @@ function AddProduct() {
         };
         console.log("data", data)
         axios({
-            url: apiUrl +'/api/products',
+            url: apiUrl + '/api/products',
             method: 'post',
             data: data
         }).then((result) => {
             if (result.data.success) {
-                alert("Product is saved successfully in database")
+                setModalTitle("Success");
+                setModalMessage("Product has been saved successfully.");
+                setShowSpinner(false);
+                setShow(true);
                 setName('');
                 setPrice('');
                 setCategory('');
-                navigate('/products')
+
             }
 
         }).catch((Error) => {
             console.log(Error)
+            setShowSpinner(false)
         })
     }
     return (
         <Container fluid>
+            <h2 className="my-3 text-center">Add New Product</h2>
             <Form onSubmit={doAddProduct}>
                 <Row className="mb-3">
                     <Form.Group as={Col} >
@@ -54,7 +74,10 @@ function AddProduct() {
 
                     <Form.Group as={Col} >
                         <Form.Label>Price</Form.Label>
-                        <Form.Control type="Number" value={price} placeholder="Enter Products Price" onChange={(e) => { setPrice(e.target.value) }} />
+                        <InputGroup>
+                            <InputGroup.Text>&#8377;</InputGroup.Text>
+                            <Form.Control type="number" value={price} placeholder="Enter Products Price" onChange={(e) => { setPrice(e.target.value) }} />
+                        </InputGroup>
                     </Form.Group>
                 </Row>
                 <Row className="mb-3">
@@ -67,6 +90,22 @@ function AddProduct() {
                 <Button type="submit" className="ms-3" variant="success">Add Product</Button>
 
             </Form>
+            <Modal show={show} onHide={handleClose}>
+                <Modal.Header closeButton>
+                    <Modal.Title>{modalTitle}</Modal.Title>
+                </Modal.Header>
+                <Modal.Body>{modalMessage}</Modal.Body>
+                <Modal.Footer>
+                    <Button variant="secondary" onClick={handleClose}>
+                        Close
+                    </Button>
+                </Modal.Footer>
+            </Modal>
+            {showSpinner && (
+                <div className="position-fixed top-50 start-50 translate-middle ">
+                    <Spinner animation="border" />
+                </div>
+            )}
         </Container>
     );
 }
