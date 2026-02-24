@@ -2,7 +2,6 @@ const Product = require("../models/Product");
 
 async function createProduct(req, res) {
     try {
-        console.log("Collection Name:", Product.collection.name);
         const product = new Product(req.body)
         await product.save();
         res.status(201).json({ success: true, message: "Product are save succesfully" })
