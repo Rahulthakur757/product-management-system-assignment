@@ -5,28 +5,24 @@ import { Container, Button, Spinner, Modal, Pagination } from "react-bootstrap";
 import { useNavigate } from "react-router-dom";
 const apiUrl = import.meta.env.VITE_API_URL
 
-
 function ProductList() {
     const [products, setProducts] = useState([]);
     let [showSpinner, setShowSpinner] = useState(false);
     const [show, setShow] = useState(false);
     let [isDelete, setIsDelete] = useState(false);
     const navigate = useNavigate();
-
-    // const [totalPages, setTotalPages] = useState(1)
-    // const [pageNo, setPageNo] = useState(1)
-    // const [totalProduct, setTotalProduct] = useState(0)
-    // const limit = 5
     let [nop, setNop] = useState(1);
     let [pageNo, setPageNo] = useState(1);
     let [totalProduct, setTotalProduct] = useState(0)
     let productperpage = 3;
+
     let items = [];
     for (let i = 1; i <= nop; i++) {
         items.push(
-            <Pagination.Item key={i} onClick={() => setPageNo(i)}>{i}</Pagination.Item>
+            <Pagination.Item key={i} active={pageNo === i} onClick={() => setPageNo(i)}>{i}</Pagination.Item>
         )
     }
+
     const handleClose = () => {
         setShow(false)
         setIsDelete(true)
@@ -42,9 +38,7 @@ function ProductList() {
             }
         }).then((result) => {
             if (result.data.success) {
-                setProducts(result.data.data);  // typo fix
-                // setTotalProduct(result.data.totalCount);
-                // setTotalPages(Math.ceil(totalCount / limit)); // fix here
+                setProducts(result.data.data);
                 setTotalProduct(result.data.totalCount)
                 setNop(Math.ceil(result.data.totalCount / productperpage));
             }
@@ -52,9 +46,6 @@ function ProductList() {
             console.log(err);
         })
     }, [isDelete, pageNo])
-
-
-
 
     function goToEdit(id) {
         navigate('/edit/' + id)
@@ -84,8 +75,6 @@ function ProductList() {
     function goToAddProduct() {
         navigate('/')
     }
-
-
 
     return (
         <>
@@ -142,10 +131,6 @@ function ProductList() {
                             <Spinner animation="border" />
                         </div>
                     )}
-
-                    {/* <div className="d-flex justify-content-center">
-                        {<Pagination>{items}</Pagination>}
-                    </div> */}
 
                 </div>
             </Container>
